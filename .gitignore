@@ -1,6 +1,13 @@
 # Prerequisites
 *.d
 
+# vscode files
+.vscode
+
+# PlatformIO files
+.pio
+platformio.ini
+
 # Object files
 *.o
 *.ko

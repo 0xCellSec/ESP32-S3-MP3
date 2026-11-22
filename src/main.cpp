@@ -4,6 +4,7 @@
 
 #include "sdCardHandler.hpp"
 #include "AudioTools.h"
+#include "AudioTools/AudioCodecs/CodecMP3Helix.h"
 #define playlistDirectory 
 #define forwardButton 3
 
@@ -11,8 +12,6 @@ File root;
 #define DIN 7
 #define BCK 5
 #define LCK 6
-// -------- START decoder inits --------
-#include "AudioTools/AudioCodecs/CodecMP3Helix.h"
 
 I2SStream i2s;
 EncodedAudioStream decoder(&i2s, new MP3DecoderHelix());

@@ -1,25 +1,13 @@
-#include <SPI.h>
 #include <SD.h>
 #include <ESP_I2S.h>
 
 #include "sdCardHandler.hpp"
 #include "mp3Decoder.hpp"
 
-#include "AudioTools.h"
-#include "AudioTools/AudioCodecs/CodecMP3Helix.h"
-#define playlistDirectory 
+#define playlistDirectory "/Playlists/Top/"
 #define forwardButton 3
 
 File root;
-#define DIN 7
-#define BCK 5
-#define LCK 6
-
-I2SStream i2s;
-EncodedAudioStream decoder(&i2s, new MP3DecoderHelix());
-MultiOutput multi;
-StreamCopy copier;
-
 File mp3Directory;
 File mp3File;
 
@@ -32,25 +20,9 @@ void setup()
     Serial.println(F("+++ Setup."));
 
     ManageSDCard::initSDCard();
+    Protocol::initDecoder();
 
     pinMode(forwardButton, INPUT_PULLDOWN);
-
-
-    // setup i2s
-    auto config = i2s.defaultConfig(TX_MODE);
-
-    config.pin_bck = BCK;
-    config.pin_ws = LCK;
-    config.pin_data = DIN;
-
-    config.sample_rate = 44100;
-    config.bits_per_sample = 16;
-    config.channels = 2;
-
-    if (!i2s.begin(config)) {
-        Serial.println("ERROR: I2S couldn't initialize");
-        while (1);
-    }
     
 
     /*
@@ -72,11 +44,6 @@ void setup()
             Serial.println("ERROR: Failed to open directory");
             return;
     }
-
-
-    //AudioToolsLogger.begin(Serial, AudioToolsLogLevel::Info);  
-    decoder.begin();
-    multi.add(decoder);
 
 }
 
@@ -111,7 +78,7 @@ void loop() {
 
             mp3File.seek(0);
 
-            copier.begin(multi, mp3File);
+            Protocol::copier->begin(*Protocol::multi, mp3File);
             return;
     }
 
@@ -121,15 +88,15 @@ void loop() {
         Serial.println("BUTTON PRESSED");
         lastActionTime = currentmillis;
         foundSong = false;
-        copier.end();
+        Protocol::copier->end();
         mp3File.close();
         return;
     }   
 
-    if (!copier.copy()) {
+    if (!Protocol::copier->copy()) {
         Serial.println("Playback finished.");
         foundSong = false;
-        copier.end();
+        Protocol::copier->end();
         mp3File.close();
         return;
     }

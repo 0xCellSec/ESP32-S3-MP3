@@ -16,20 +16,11 @@ File root;
 
 I2SStream i2s;
 EncodedAudioStream decoder(&i2s, new MP3DecoderHelix());
-MetaDataOutput metadata;
 MultiOutput multi;
 StreamCopy copier;
 
 File mp3Directory;
 File mp3File;
-
-
-void printMetaData(MetaDataType type, const char* str, int len) {
-    Serial.print(toStr(type));
-    Serial.print(": ");
-    Serial.write(str, len);
-    Serial.println();
-}
 
 void setup() 
 {
@@ -83,11 +74,7 @@ void setup()
 
 
     //AudioToolsLogger.begin(Serial, AudioToolsLogLevel::Info);  
-    metadata.setCallback(printMetaData);
-    metadata.begin();
     decoder.begin();
-
-    multi.add(metadata);
     multi.add(decoder);
 
 }

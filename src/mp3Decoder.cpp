@@ -1,7 +1,16 @@
 #include "mp3Decoder.hpp"
 
+#define DIN 7
+#define BCK 5
+#define LCK 6
+
+
 namespace Protocol {
-   
+    I2SStream* i2s = nullptr;
+    MultiOutput* multi = nullptr;
+    StreamCopy* copier = nullptr;
+    EncodedAudioStream* decoder = nullptr;
+
     struct __attribute__((packed)) ID3Frame {
         char id[3];
         uint8_t version;
@@ -21,12 +30,40 @@ namespace Protocol {
         uint8_t size[4];
         uint8_t flags[2];
     };
-    
 
-    
+
     ID3Frame id;
     TIT2Frame tit2;
     TPE2Frame tpe2;
+
+    void initDecoder() {
+        i2s = new I2SStream();
+        multi = new MultiOutput();
+        copier = new StreamCopy();
+        decoder = new EncodedAudioStream(i2s, new MP3DecoderHelix());
+        // setup i2s
+        auto config = i2s->defaultConfig(TX_MODE);
+
+        config.pin_bck = BCK;
+        config.pin_ws = LCK;
+        config.pin_data = DIN;
+
+        config.sample_rate = 44100;
+        config.bits_per_sample = 16;
+        config.channels = 2;
+
+        if (!i2s->begin(config)) {
+            Serial.println("ERROR: I2S couldn't initialize");
+            while (1);
+        }
+
+
+        //AudioToolsLogger.begin(Serial, AudioToolsLogLevel::Info);  
+        decoder->begin();
+        multi->add(*decoder);
+    
+    }
+
     void parseID3(uint8_t* buffer) {
         // identifies and saves TIT2 metadata
         memcpy(&id, buffer, sizeof(ID3Frame));

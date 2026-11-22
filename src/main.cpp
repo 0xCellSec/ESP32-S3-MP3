@@ -3,6 +3,8 @@
 #include <ESP_I2S.h>
 
 #include "sdCardHandler.hpp"
+#include "mp3Decoder.hpp"
+
 #include "AudioTools.h"
 #include "AudioTools/AudioCodecs/CodecMP3Helix.h"
 #define playlistDirectory 
@@ -101,6 +103,14 @@ void loop() {
         }
 
             foundSong = true;
+
+            uint8_t buffer[512];
+            size_t bytesRead = mp3File.read(buffer, sizeof(buffer));
+
+            Protocol::parseID3(buffer);
+
+            mp3File.seek(0);
+
             copier.begin(multi, mp3File);
             return;
     }
@@ -109,7 +119,7 @@ void loop() {
     unsigned long currentmillis = millis();
     if (digitalRead(forwardButton) == HIGH && currentmillis - lastActionTime >= COOLDOWN_MS) {
         Serial.println("BUTTON PRESSED");
-        lastActionTime = currentmillis + COOLDOWN_MS;
+        lastActionTime = currentmillis;
         foundSong = false;
         copier.end();
         mp3File.close();

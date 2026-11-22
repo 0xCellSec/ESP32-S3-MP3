@@ -9,6 +9,11 @@
 #include "AudioTools/AudioCodecs/CodecMP3Helix.h"
 
 namespace Protocol {
+
+    extern I2SStream* i2s;
+    extern EncodedAudioStream* decoder;
+    extern MultiOutput* multi;
+    extern StreamCopy* copier;
     struct __attribute__((packed)) ID3Frame;
     struct __attribute__((packed)) TIT2Frame;
     struct __attribute__((packed)) TPE2Frame;

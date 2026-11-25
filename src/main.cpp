@@ -7,6 +7,8 @@
 
 #define playlistDirectory "/Playlists/Top/"
 #define forwardButton 3
+#define backButton 8
+#define playButton 18
 
 File root;
 File mp3Directory;

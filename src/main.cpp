@@ -78,9 +78,7 @@ void loop() {
         } 
 
         if (mp3File.isDirectory()) {
-            Serial.print("ERROR: failed to open ");
-            Serial.print(mp3File);
-            Serial.println(" as an mp3");
+            Serial.print("ERROR: file is a directory");
             return;
         }
 

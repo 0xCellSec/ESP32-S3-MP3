@@ -1,5 +1,6 @@
 #include <SD.h>
 #include <ESP_I2S.h>
+#include <vector>
 
 #include "sdCardHandler.hpp"
 #include "mp3Decoder.hpp"
@@ -10,6 +11,10 @@
 File root;
 File mp3Directory;
 File mp3File;
+
+
+std::vector<String> playlist;
+int currentSongIndex = 0;
 
 void setup() 
 {
@@ -40,6 +45,11 @@ void setup()
     // preparing the directory and mp3 buffers
     delay(3000); 
     mp3Directory = SD.open(playlistDirectory , FILE_READ);
+    while (File entry = mp3Directory.openNextFile()) {
+        Serial.println(entry.name());
+        playlist.push_back(entry.name());
+        entry.close();
+    }
     if (!mp3Directory) {
             Serial.println("ERROR: Failed to open directory");
             return;
@@ -56,7 +66,10 @@ void loop() {
     // cirucmstantial setup
     if (!foundSong){
         delay(700);
-        mp3File = mp3Directory.openNextFile();
+        Protocol::copier->end();
+        mp3File.close();
+        mp3File = SD.open((playlistDirectory + playlist[currentSongIndex]), FILE_READ);
+
         if (!mp3File) {
             Serial.println("ERROR: could not open File or directory");
             return;
@@ -82,15 +95,36 @@ void loop() {
             return;
     }
 
-    // button song skipping logic
-    unsigned long currentmillis = millis();
-    if (digitalRead(forwardButton) == HIGH && currentmillis - lastActionTime >= COOLDOWN_MS) {
-        Serial.println("BUTTON PRESSED");
-        lastActionTime = currentmillis;
-        foundSong = false;
-        Protocol::copier->end();
-        mp3File.close();
-        return;
+
+   unsigned long currentmillis = millis();
+    if (currentmillis - lastActionTime >= COOLDOWN_MS) {
+        if (digitalRead(forwardButton) == HIGH) {
+            Serial.println("FORWARD");
+
+            lastActionTime = currentmillis;
+            
+            currentSongIndex++;
+            
+            foundSong = false;
+            return;
+        }
+
+        if (currentSongIndex >= 0 && currentSongIndex <= playlist.size() - 1 && digitalRead(backButton) == HIGH) {
+            Serial.println("BACKWARDS");
+
+            lastActionTime = currentmillis;
+            
+            currentSongIndex--;
+            
+            foundSong = false;
+            return;
+        }
+
+        if(digitalRead(playButton) == HIGH) {
+            Serial.println("PLAY/PAUSED");
+            isPaused = !isPaused;
+            lastActionTime = currentmillis;
+        }
     }   
 
     if (!Protocol::copier->copy()) {

@@ -13,17 +13,7 @@ namespace ManageSDCard {
 
         sdCardInitiated = false;
         Serial.println(F("Error: SD card could not initiate"));
-        int counter = 0;
-        while (!SD.begin(csPin)) {
-            Serial.print(".");
-            if (counter == 30) {
-            Serial.println("");
-            counter = 0;
-            }
-            delay(500);
-        }
         Serial.println(F("+ SD card initialized."));
-        sdCardInitiated = true;
     }
 
     void readDirectory(File dir, int numTabs){
@@ -65,4 +55,6 @@ namespace ManageSDCard {
 
         Serial.println("\n--------DONE--------");
     }
+
+    void saveCurrentSong(char* ){};
 }

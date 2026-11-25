@@ -16,7 +16,7 @@ File mp3File;
 bool foundSong = false;
 unsigned long lastActionTime = 0;
 const unsigned long COOLDOWN_MS = 800;
-
+bool isPaused = false;
 
 std::vector<String> playlist;
 int currentSongIndex = 0;
@@ -33,7 +33,8 @@ void setup()
     Protocol::initDecoder();
 
     pinMode(forwardButton, INPUT_PULLDOWN);
-    
+    pinMode(backButton, INPUT_PULLDOWN);
+    pinMode(playButton, INPUT_PULLDOWN);
 
     /*
     root = SD.open("/");
@@ -128,12 +129,15 @@ void loop() {
         }
     }   
 
-    if (!Protocol::copier->copy()) {
-        Serial.println("Playback finished.");
-        foundSong = false;
-        Protocol::copier->end();
-        mp3File.close();
-        return;
+    if(!isPaused) {
+        if (!Protocol::copier->copy()) {
+            Serial.println("Playback finished.");
+            
+            currentSongIndex++;
+
+            foundSong = false;
+            return;
+        }
     }
 
 }

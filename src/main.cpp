@@ -13,6 +13,11 @@ File mp3Directory;
 File mp3File;
 
 
+bool foundSong = false;
+unsigned long lastActionTime = 0;
+const unsigned long COOLDOWN_MS = 800;
+
+
 std::vector<String> playlist;
 int currentSongIndex = 0;
 
@@ -56,10 +61,6 @@ void setup()
     }
 
 }
-
-bool foundSong = false;
-unsigned long lastActionTime = 0;
-const unsigned long COOLDOWN_MS = 2000;
 
 void loop() {   
 

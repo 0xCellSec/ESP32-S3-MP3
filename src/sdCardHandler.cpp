@@ -7,13 +7,10 @@ namespace ManageSDCard {
     void initSDCard(){
         if(SD.begin(csPin)){
             Serial.println(F("SD card init"));
-            sdCardInitiated = true;
             return;
         }
 
-        sdCardInitiated = false;
         Serial.println(F("Error: SD card could not initiate"));
-        Serial.println(F("+ SD card initialized."));
     }
 
     void readDirectory(File dir, int numTabs){

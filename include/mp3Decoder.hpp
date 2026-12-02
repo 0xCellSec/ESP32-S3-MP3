@@ -19,7 +19,7 @@ namespace Protocol {
     struct __attribute__((packed)) TPE2Frame;
 
     void initDecoder();
-    void parseID3(uint8_t* buffer);
+    String parseID3(uint8_t* buffer);
     void hexDumpFile(uint8_t* buffer, size_t length);
     void playback();
 }

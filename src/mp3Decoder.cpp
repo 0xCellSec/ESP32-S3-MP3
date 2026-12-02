@@ -64,7 +64,8 @@ namespace Protocol {
     
     }
 
-    void parseID3(uint8_t* buffer) {
+    String parseID3(uint8_t* buffer) {
+        String songName;
         // identifies and saves TIT2 metadata
         memcpy(&id, buffer, sizeof(ID3Frame));
         memcpy(&tit2, &buffer[10], sizeof(TIT2Frame));
@@ -72,7 +73,7 @@ namespace Protocol {
 
         // ID3 identity check
         if (id.id[0] != 'I' && id.id[1] != 'D' && id.id[2] != '3') {
-            return;
+            songName = "N/A";
         }
 
         if ( tit2.tit2[0] == 'T' && tit2.tit2[1] == 'I' && tit2.tit2[2]== 'T' && tit2.tit2[3] == '2') {
@@ -95,7 +96,10 @@ namespace Protocol {
             string[size] = '\0';
             Serial.print("Song name: ");
             Serial.println(string);
+
+            songName = String(string);
         }
+        return songName;
     }
 
     void hexDumpFile(uint8_t* buffer, size_t lenght) {

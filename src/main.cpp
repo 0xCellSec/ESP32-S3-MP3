@@ -5,6 +5,9 @@
 #include "sdCardHandler.hpp"
 #include "mp3Decoder.hpp"
 
+#include <Wire.h>
+#include <U8g2lib.h>
+
 #define playlistDirectory "/Playlists/Top/"
 #define forwardButton 3
 #define backButton 8
@@ -69,15 +72,23 @@ void setup()
 
     // preparing the directory and mp3 buffers
     delay(3000); 
-    mp3Directory = SD.open(playlistDirectory , FILE_READ);
+
+    while(true) {
+        mp3Directory = SD.open(playlistDirectory , FILE_READ);
+        if (mp3Directory && mp3Directory.isDirectory()) {
+            Serial.println("Directory successfully opened!");
+            break;
+        }
+
+        Serial.println("Failed to open directory. Retrying...");
+        mp3Directory.close();
+
+        delay(1000);
+    }
     while (File entry = mp3Directory.openNextFile()) {
         Serial.println(entry.name());
         playlist.push_back(entry.name());
         entry.close();
-    }
-    if (!mp3Directory) {
-            Serial.println("ERROR: Failed to open directory");
-            return;
     }
 
 }
@@ -89,7 +100,7 @@ void loop() {
         delay(700);
         Protocol::copier->end();
         mp3File.close();
-        mp3File = SD.open((playlistDirectory + playlist[currentSongIndex]), FILE_READ);
+        mp3File = SD.open((String(playlistDirectory) + playlist[currentSongIndex]), FILE_READ);
 
         if (!mp3File) {
             Serial.println("ERROR: could not open File or directory");
@@ -103,7 +114,7 @@ void loop() {
 
             foundSong = true;
 
-            uint8_t buffer[512];
+            uint8_t buffer[512] = {0};
             size_t bytesRead = mp3File.read(buffer, sizeof(buffer));
 
             String songName = Protocol::parseID3(buffer);

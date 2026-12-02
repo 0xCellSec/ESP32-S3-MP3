@@ -23,6 +23,12 @@ bool isPaused = false;
 std::vector<String> playlist;
 int currentSongIndex = 0;
 
+
+U8G2_SH1107_128X128_F_HW_I2C u8g2(
+    U8G2_R0,
+    U8X8_PIN_NONE
+);
+
 void setup() 
 {
     Serial.begin(115200);
@@ -37,6 +43,17 @@ void setup()
     pinMode(forwardButton, INPUT_PULLDOWN);
     pinMode(backButton, INPUT_PULLDOWN);
     pinMode(playButton, INPUT_PULLDOWN);
+    
+    // SH1107 screen test
+    Wire.begin(1, 2);
+
+    u8g2.begin();
+
+    u8g2.clearBuffer();
+    u8g2.setFont(u8g2_font_6x10_tr);
+    u8g2.drawStr(10, 30, "MP3 Player");
+    u8g2.drawStr(10, 50, "Display ready!");
+    u8g2.sendBuffer();
 
     /*
     root = SD.open("/");
@@ -89,7 +106,10 @@ void loop() {
             uint8_t buffer[512];
             size_t bytesRead = mp3File.read(buffer, sizeof(buffer));
 
-            Protocol::parseID3(buffer);
+            String songName = Protocol::parseID3(buffer);
+            u8g2.clearBuffer();
+            u8g2.drawStr(40, 50, songName.c_str());
+            u8g2.sendBuffer();
 
             mp3File.seek(0);
 
